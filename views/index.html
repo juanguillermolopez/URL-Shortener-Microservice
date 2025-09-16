@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>URL Shortener Microservice</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f4f4f4;
+        }
+        
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+        
+        h2 {
+            color: #34495e;
+            margin: 20px 0 10px 0;
+            font-size: 1.8em;
+        }
+        
+        p {
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+        
+        code {
+            background: #f8f9fa;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 0.9em;
+        }
+        
+        .example {
+            background: #e8f4f8;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            border-left: 4px solid #3498db;
+        }
+        
+        .endpoint {
+            background: #2c3e50;
+            color: white;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-family: monospace;
+            overflow-x: auto;
+        }
+        
+        .response {
+            background: #27ae60;
+            color: white;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-family: monospace;
+        }
+        
+        .error {
+            background: #e74c3c;
+            color: white;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-family: monospace;
+        }
+        
+        .form-group {
+            margin: 20px 0;
+        }
+        
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1.1em;
+            margin-bottom: 10px;
+        }
+        
+        button {
+            background: #3498db;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1.1em;
+        }
+        
+        button:hover {
+            background: #2980b9;
+        }
+        
+        .result {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            border-left: 4px solid #27ae60;
+        }
+        
+        .short-url {
+            color: #3498db;
+            font-weight: bold;
+            word-break: break-all;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #7f8c8d;
+            font-size: 0.9em;
+        }
+        
+        a {
+            color: #3498db;
+            text-decoration: none;
+        }
+        
+        a:hover {
+            text-decoration: underline;
+        }
+        
+        .json-key { color: #881391; }
+        .json-string { color: #c41a16; }
+        .json-number { color: #1c00cf; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>URL Shortener Microservice</h1>
+        
+        <h2>How to Use</h2>
+        <p>This API allows you to shorten long URLs and redirect using the short code.</p>
+        
+        <div class="example">
+            <h3>Example Usage:</h3>
+            <div class="endpoint">
+                POST /api/shorturl
+                Content-Type: application/json
+                {"url": "https://www.freecodecamp.org"}
+            </div>
+            <div class="response">
+                {
+                  <span class="json-key">"original_url"</span>: <span class="json-string">"https://www.freecodecamp.org"</span>,
+                  <span class="json-key">"short_url"</span>: <span class="json-number">1</span>
+                }
+            </div>
+            
+            <div class="endpoint">
+                GET /api/shorturl/1
+            </div>
+            <div class="response">
+                Redirects to: https://www.freecodecamp.org
+            </div>
+            
+            <div class="endpoint">
+                POST /api/shorturl
+                {"url": "invalid-url"}
+            </div>
+            <div class="error">
+                { "error": "invalid url" }
+            </div>
+        </div>
+        
+        <h2>API Endpoints</h2>
+        <p><strong>POST</strong> <code>/api/shorturl</code></p>
+        <p>Submit a URL to shorten. Returns JSON with original and short URL.</p>
+        
+        <p><strong>GET</strong> <code>/api/shorturl/:short_url</code></p>
+        <p>Redirects to the original URL using the short code.</p>
+        
+        <h2>Try It Out</h2>
+        <div class="form-group">
+            <input type="text" id="urlInput" placeholder="Enter URL to shorten (e.g., https://www.example.com)" />
+            <button onclick="shortenUrl()">Shorten URL</button>
+        </div>
+        
+        <div class="result">
+            <h3>Result:</h3>
+            <div id="result-container">
+                <p>Enter a URL above to get started.</p>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>Built with ❤️ for freeCodeCamp</p>
+            <p>Microservice | Node.js | Express | MongoDB | Mongoose</p>
+        </div>
+    </div>
+
+    <script>
+        function shortenUrl() {
+            const urlInput = document.getElementById('urlInput');
+            const resultContainer = document.getElementById('result-container');
+            const url = urlInput.value.trim();
+            
+            if (!url) {
+                resultContainer.innerHTML = '<p class="error">Please enter a URL</p>';
+                return;
+            }
+            
+            resultContainer.innerHTML = '<p>Processing...</p>';
+            
+            fetch('/api/shorturl', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ url: url })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    resultContainer.innerHTML = `
+                        <p class="error">Error: ${data.error}</p>
+                        <p>Make sure to include http:// or https://</p>
+                    `;
+                } else {
+                    const shortUrl = `${window.location.origin}/api/shorturl/${data.short_url}`;
+                    resultContainer.innerHTML = `
+                        <p><strong>Original URL:</strong> ${data.original_url}</p>
+                        <p><strong>Short URL:</strong> <a href="${shortUrl}" target="_blank" class="short-url">${shortUrl}</a></p>
+                        <p>Click the short URL to test the redirect!</p>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                    `;
+                }
+            })
+            .catch(error => {
+                resultContainer.innerHTML = `<p class="error">Error: ${error.message}</p>`;
+            });
+        }
+        
+        // Allow pressing Enter to submit
+        document.getElementById('urlInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                shortenUrl();
+            }
+        });
+    </script>
+</body>
+</html>
